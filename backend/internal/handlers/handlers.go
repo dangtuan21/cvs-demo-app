@@ -45,10 +45,22 @@ func (h *Handler) CreatePrescription(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Validate required fields
-	if request.PatientID == 0 || request.PhysicianID == 0 ||
-		request.DrugID == 0 || request.Quantity == 0 || request.Sig == "" {
-		http.Error(w, "Missing required fields", http.StatusBadRequest)
+	// Validate required fields and values
+	if request.PatientID <= 0 || request.PhysicianID <= 0 ||
+		request.DrugID <= 0 || request.Quantity <= 0 || request.Sig == "" {
+		http.Error(w, "Invalid or missing required fields", http.StatusBadRequest)
+		return
+	}
+
+	// Verify drug exists
+	var drugExists bool
+	err := h.db.QueryRow("SELECT EXISTS(SELECT 1 FROM drugs WHERE id = $1)", request.DrugID).Scan(&drugExists)
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	if !drugExists {
+		http.Error(w, "Drug not found", http.StatusBadRequest)
 		return
 	} // For physicians, verify they can prescribe to this patient
 	if role == "physician" {
@@ -81,7 +93,7 @@ func (h *Handler) CreatePrescription(w http.ResponseWriter, r *http.Request) {
 
 	// Insert prescription
 	var id int
-	err := h.db.QueryRow(`
+	err = h.db.QueryRow(`
         INSERT INTO prescriptions (patient_id, physician_id, drug_id, quantity, sig, created_at)
         VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING id

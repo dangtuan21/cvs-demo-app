@@ -35,9 +35,10 @@ backend/
 
 ## Quick Start with Docker
 
-1. Clone the repository:
+Note: This project uses Git version control at the root level (`cvs-demo-app/`), not in the backend directory.
+
+1. Navigate to the backend directory:
    ```bash
-   git clone <repository-url>
    cd cvs-demo-app/backend
    ```
 
@@ -82,19 +83,33 @@ The server will start at `http://localhost:8080` with Swagger UI at `/swagger/in
 
 ### Environment Variables
 
-- `PORT`: Server port (default: 8080)
-- `DATABASE_URL`: PostgreSQL connection string 
-  - Default with Docker: `postgres://postgres:postgres@localhost:5432/cvs_demo?sslmode=disable`
-  - Default without Docker: `postgres://postgres:postgres@localhost:5432/cvs_demo?sslmode=disable`
+1. Create a `.env` file in the backend directory:
+   ```bash
+   cp .env.example .env
+   ```
+   Or create it manually with these variables:
+   ```
+   POSTGRES_USER=postgres
+   POSTGRES_PASSWORD=postgres
+   POSTGRES_DB=cvs_demo
+   ```
+
+2. Application environment variables:
+   - `PORT`: Server port (default: 8080)
+   - `DATABASE_URL`: PostgreSQL connection string 
+     - Default with Docker: `postgres://postgres:postgres@localhost:5432/cvs_demo?sslmode=disable`
+     - Default without Docker: `postgres://postgres:postgres@localhost:5432/cvs_demo?sslmode=disable`
 
 ### Database Configuration
 
 Docker setup (default):
 - Host: localhost
-- Port: 5433
+- Port: 5432
 - Database: cvs_demo
 - Username: postgres
 - Password: postgres
+
+Note: The database credentials are configured through the `.env` file and used by both the application and Docker Compose.
 
 ## API Documentation
 
