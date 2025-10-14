@@ -31,7 +31,7 @@ backend/
 - Docker and Docker Compose (recommended)
 - PostgreSQL 14 or higher (if not using Docker)
 
-## Quick Start with Docker
+## Start with Docker
 
 Note: This project uses Git version control at the root level (`cvs-demo-app/`), not in the backend directory.
 
@@ -52,30 +52,6 @@ Note: This project uses Git version control at the root level (`cvs-demo-app/`),
    ```
 
 The server will start at `http://localhost:8080` with Swagger UI at `/swagger/index.html`
-
-## Manual Setup (without Docker)
-
-1. Create a PostgreSQL database:
-   ```bash
-   createdb cvs_demo
-   ```
-
-2. Initialize the database schema:
-   ```bash
-   psql -d cvs_demo -f database/schema.sql
-   ```
-
-3. Configure environment variables:
-   ```bash
-   export PORT=8080
-   export DATABASE_URL="postgres://postgres:postgres@localhost:5432/cvs_demo?sslmode=disable"
-   ```
-
-4. Install dependencies and run:
-   ```bash
-   go mod tidy
-   go run main.go
-   ```
 
 ## Configuration
 
@@ -109,11 +85,11 @@ Docker setup (default):
 
 Note: The database credentials are configured through the `.env` file and used by both the application and Docker Compose.
 
-## API Documentation
+## Swagger documentation
 
-### Interactive Documentation
 Swagger UI is available at: `http://localhost:8080/swagger/index.html`
 
+## API Documentation
 ### Authentication
 All endpoints require the `X-Role` header with one of the following values:
 - `admin`: Full access to all endpoints
@@ -169,7 +145,7 @@ go test ./...
 
 ### Regenerate Swagger Documentation
 ```bash
-swag init -g cmd/main.go
+swag init -g main.go
 ```
 
 ## Database Schema
