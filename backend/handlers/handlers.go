@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/internal/models"
+	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/models"
 )
 
 type Handler struct {

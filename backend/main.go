@@ -12,8 +12,8 @@ import (
 	httpSwagger "github.com/swaggo/http-swagger"
 
 	_ "github.com/SelfMadeEngineerCode/cvs-demo-app/backend/docs" // This will be auto-generated
-	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/internal/handlers"
-	custommiddleware "github.com/SelfMadeEngineerCode/cvs-demo-app/backend/internal/middleware"
+	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/handlers"
+	custommiddleware "github.com/SelfMadeEngineerCode/cvs-demo-app/backend/middleware"
 )
 
 // @title CVS Demo Healthcare API

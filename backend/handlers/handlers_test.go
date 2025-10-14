@@ -11,8 +11,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/internal/handlers"
-	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/internal/models"
+	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/handlers"
+	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/models"
 	_ "github.com/lib/pq"
 )
 

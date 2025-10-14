@@ -16,15 +16,13 @@ A comprehensive RESTful API service for managing prescriptions in a healthcare s
 
 ```
 backend/
-├── cmd/
-│   └── main.go           # Application entry point
-├── internal/
-│   ├── handlers/         # HTTP request handlers
-│   ├── middleware/       # RBAC middleware
-│   ├── models/          # Data models
-│   └── database/        # Database schemas and migrations
-├── docs/               # Swagger documentation
-└── docker-compose.yml  # Docker compose configuration
+├── main.go            # Application entry point
+├── handlers/          # HTTP request handlers
+├── middleware/        # RBAC middleware
+├── models/           # Data models
+├── database/         # Database schemas and migrations
+├── docs/            # Swagger documentation
+└── docker-compose.yml # Docker compose configuration
 ```
 
 ## Prerequisites
@@ -50,7 +48,7 @@ Note: This project uses Git version control at the root level (`cvs-demo-app/`),
 3. Install dependencies and run the application:
    ```bash
    go mod tidy
-   go run cmd/main.go
+   go run main.go
    ```
 
 The server will start at `http://localhost:8080` with Swagger UI at `/swagger/index.html`
@@ -64,7 +62,7 @@ The server will start at `http://localhost:8080` with Swagger UI at `/swagger/in
 
 2. Initialize the database schema:
    ```bash
-   psql -d cvs_demo -f internal/database/schema.sql
+   psql -d cvs_demo -f database/schema.sql
    ```
 
 3. Configure environment variables:
@@ -76,7 +74,7 @@ The server will start at `http://localhost:8080` with Swagger UI at `/swagger/in
 4. Install dependencies and run:
    ```bash
    go mod tidy
-   go run cmd/main.go
+   go run main.go
    ```
 
 ## Configuration
