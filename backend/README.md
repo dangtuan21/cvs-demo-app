@@ -31,28 +31,6 @@ backend/
 - Docker and Docker Compose (recommended)
 - PostgreSQL 14 or higher (if not using Docker)
 
-## Start with Docker
-
-Note: This project uses Git version control at the root level (`cvs-demo-app/`), not in the backend directory.
-
-1. Navigate to the backend directory:
-   ```bash
-   cd cvs-demo-app/backend
-   ```
-
-2. Start the PostgreSQL database:
-   ```bash
-   docker-compose up -d
-   ```
-
-3. Install dependencies and run the application:
-   ```bash
-   go mod tidy
-   go run main.go
-   ```
-
-The server will start at `http://localhost:8080` with Swagger UI at `/swagger/index.html`
-
 ## Configuration
 
 ### Environment Variables
@@ -72,29 +50,46 @@ The server will start at `http://localhost:8080` with Swagger UI at `/swagger/in
    - `PORT`: Server port (default: 8080)
    - `DATABASE_URL`: PostgreSQL connection string for development
      - Default with Docker: `postgres://postgres:postgres@localhost:5432/cvs_demo?sslmode=disable`
-     - Default without Docker: `postgres://postgres:postgres@localhost:5432/cvs_demo?sslmode=disable`
+     
    - `TEST_DATABASE_URL`: PostgreSQL connection string for tests
      - Default with Docker: `postgres://postgres:postgres@localhost:5434/cvs_demo_test?sslmode=disable`
 
-### Database Configuration
+## Start with Docker
 
-Docker setup includes two databases:
+Note: This project uses Git version control at the root level (`cvs-demo-app/`), not in the backend directory.
 
-Development Database:
-- Host: localhost
-- Port: 5432
-- Database: cvs_demo
-- Username: postgres
-- Password: postgres
+1. Navigate to the backend directory:
+   ```bash
+   cd cvs-demo-app/backend
+   ```
 
-Test Database:
-- Host: localhost
-- Port: 5434
-- Database: cvs_demo_test
-- Username: postgres
-- Password: postgres
+2. Start the PostgreSQL containers:
+   ```bash
+   docker-compose up -d
+   ```
+   This command creates and starts two separate PostgreSQL databases:
+   - Development database: `cvs_demo` on port 5432
+   - Test database: `cvs_demo_test` on port 5434
 
-Note: The database credentials are configured through the `.env` file and used by both the application and Docker Compose.
+3. Initialize the databases with schema and seed data:
+   ```bash
+   bash database/initdbs.sh
+   ```
+   This script will refresh both databases with the latest schema and seed data.
+
+4. Install dependencies and run the application:
+   ```bash
+   go mod tidy
+   go run main.go
+   ```
+
+The server will start at `http://localhost:8080` with Swagger UI at `/swagger/index.html`
+
+## Running Tests
+```bash
+# Run tests
+go test ./...
+```
 
 ## Swagger documentation
 
@@ -148,15 +143,6 @@ Parameters:
 - 500: Server error
 
 ## Development
-
-### Running Tests
-```bash
-# Run tests
-go test ./...
-```
-
-Note: Tests use a separate database (cvs_demo_test) on port 5434 to ensure they don't affect the development database. The test suite automatically cleans up the test data before each test to ensure consistent test execution.
-
 ### Regenerate Swagger Documentation
 ```bash
 swag init -g main.go
