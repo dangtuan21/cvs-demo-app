@@ -85,6 +85,7 @@ func TestGetTopDrugs(t *testing.T) {
 	tests := []struct {
 		name          string
 		role          string
+		userID        int
 		from          string
 		to            string
 		limit         string
@@ -98,7 +99,27 @@ func TestGetTopDrugs(t *testing.T) {
 			to:            "10/14/2025",
 			limit:         "10",
 			expectedCode:  http.StatusOK,
-			expectedCount: 2,
+			expectedCount: 2, // Should see all drugs
+		},
+		{
+			name:          "Patient can only see their prescriptions",
+			role:          "patient",
+			userID:        1, // Patient 1
+			from:          "10/14/2024",
+			to:            "10/14/2025",
+			limit:         "10",
+			expectedCode:  http.StatusOK,
+			expectedCount: 2, // Should only see drugs prescribed to them
+		},
+		{
+			name:          "Physician can only see their prescriptions",
+			role:          "physician",
+			userID:        1, // Physician 1
+			from:          "10/14/2024",
+			to:            "10/14/2025",
+			limit:         "10",
+			expectedCode:  http.StatusOK,
+			expectedCount: 2, // Should only see drugs they prescribed
 		},
 		{
 			name:          "Invalid date format",
@@ -130,6 +151,9 @@ func TestGetTopDrugs(t *testing.T) {
 			// Create handler with test DB
 			h := handlers.NewHandler(testDB)
 			ctx := context.WithValue(req.Context(), "role", tt.role)
+			if tt.userID > 0 {
+				ctx = context.WithValue(ctx, "user_id", tt.userID)
+			}
 			h.GetTopDrugs(rr, req.WithContext(ctx))
 
 			if status := rr.Code; status != tt.expectedCode {

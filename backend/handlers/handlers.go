@@ -193,14 +193,21 @@ func (h *Handler) GetTopDrugs(w http.ResponseWriter, r *http.Request) {
 	args = append(args, from, to)
 
 	// Add role-specific filters
-	if role == "patient" {
-		query += " AND p.patient_id = $3"
-		patientID := r.Context().Value("user_id").(int)
-		args = append(args, patientID)
-	} else if role == "physician" {
-		query += " AND p.physician_id = $3"
-		physicianID := r.Context().Value("user_id").(int)
-		args = append(args, physicianID)
+	if role == "patient" || role == "physician" {
+		userIDStr := r.URL.Query().Get("user_id")
+		userID, err := strconv.Atoi(userIDStr)
+		if err != nil {
+			http.Error(w, "Invalid user_id", http.StatusBadRequest)
+			return
+		}
+
+		if role == "patient" {
+			query += " AND p.patient_id = $3"
+			args = append(args, userID)
+		} else {
+			query += " AND p.physician_id = $3"
+			args = append(args, userID)
+		}
 	}
 
 	// Complete the query
