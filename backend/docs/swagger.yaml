@@ -74,6 +74,10 @@ paths:
         name: X-Role
         required: true
         type: string
+      - description: Filter results by user ID
+        in: query
+        name: user_id
+        type: integer
       - description: Start date (mm/dd/yyyy). If not provided, no lower bound
         in: query
         name: from

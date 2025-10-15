@@ -54,6 +54,12 @@ const docTemplate = `{
                         "required": true
                     },
                     {
+                        "type": "integer",
+                        "description": "Filter results by user ID",
+                        "name": "user_id",
+                        "in": "query"
+                    },
+                    {
                         "type": "string",
                         "description": "Start date (mm/dd/yyyy). If not provided, no lower bound",
                         "name": "from",

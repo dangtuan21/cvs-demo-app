@@ -111,9 +111,9 @@ X-Role: physician|admin
 Content-Type: application/json
 
 {
-    "patient_id": 1,
-    "physician_id": 1,
-    "drug_id": 1,
+    "patient_id": 5,     # John Doe (patient1)
+    "physician_id": 3,   # Dr. Smith (physician1)
+    "drug_id": 1,       # Aspirin
     "quantity": 30,
     "sig": "Take one tablet daily"
 }

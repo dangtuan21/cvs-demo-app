@@ -124,6 +124,7 @@ func (h *Handler) CreatePrescription(w http.ResponseWriter, r *http.Request) {
 // @Accept json
 // @Produce json
 // @Param X-Role header string true "User role" Enums(admin,physician,patient)
+// @Param user_id query integer false "Filter results by user ID"
 // @Param from query string false "Start date (mm/dd/yyyy). If not provided, no lower bound" example:"10/14/2025"
 // @Param to query string false "End date (mm/dd/yyyy). If not provided, current date" example:"10/14/2025"
 // @Param limit query integer false "Number of results" minimum(1) default(10)
