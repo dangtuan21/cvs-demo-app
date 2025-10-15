@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/common"
 	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/models"
 )
 
@@ -31,7 +32,7 @@ func NewHandler(db DB) *Handler {
 // @Tags prescriptions
 // @Accept json
 // @Produce json
-// @Param X-Role header string true "User role" Enums(admin,physician)
+// @Param X-Role header string true "User role (admin or physician only)" Enums(admin,physician) default(physician)
 // @Param prescription body models.PrescriptionRequest true "Prescription information"
 // @Success 201 {object} models.Prescription
 // @Failure 400 {object} map[string]string "Bad request - Invalid input"
@@ -40,8 +41,8 @@ func NewHandler(db DB) *Handler {
 // @Router /prescriptions [post]
 // @Security RoleAuth
 func (h *Handler) CreatePrescription(w http.ResponseWriter, r *http.Request) {
-	role := r.Context().Value("role").(string)
-	if role == "patient" {
+	role := common.Role(r.Context().Value("role").(string))
+	if role == common.RolePatient {
 		http.Error(w, "Patients cannot create prescriptions", http.StatusForbidden)
 		return
 	}
@@ -59,9 +60,33 @@ func (h *Handler) CreatePrescription(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Verify patient exists
+	var patientExists bool
+	err := h.db.QueryRow("SELECT EXISTS(SELECT 1 FROM patients WHERE id = $1)", request.PatientID).Scan(&patientExists)
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	if !patientExists {
+		http.Error(w, "Patient not found", http.StatusBadRequest)
+		return
+	}
+
+	// Verify physician exists
+	var physicianExists bool
+	err = h.db.QueryRow("SELECT EXISTS(SELECT 1 FROM physicians WHERE id = $1)", request.PhysicianID).Scan(&physicianExists)
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	if !physicianExists {
+		http.Error(w, "Physician not found", http.StatusBadRequest)
+		return
+	}
+
 	// Verify drug exists
 	var drugExists bool
-	err := h.db.QueryRow("SELECT EXISTS(SELECT 1 FROM drugs WHERE id = $1)", request.DrugID).Scan(&drugExists)
+	err = h.db.QueryRow("SELECT EXISTS(SELECT 1 FROM drugs WHERE id = $1)", request.DrugID).Scan(&drugExists)
 	if err != nil {
 		http.Error(w, "Database error", http.StatusInternalServerError)
 		return
@@ -70,7 +95,7 @@ func (h *Handler) CreatePrescription(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Drug not found", http.StatusBadRequest)
 		return
 	} // For physicians, verify they can prescribe to this patient
-	if role == "physician" {
+	if role == common.RolePhysician {
 		var exists bool
 		err := h.db.QueryRow(
 			"SELECT EXISTS(SELECT 1 FROM physician_patients WHERE physician_id = $1 AND patient_id = $2)",
@@ -123,8 +148,8 @@ func (h *Handler) CreatePrescription(w http.ResponseWriter, r *http.Request) {
 // @Tags analytics
 // @Accept json
 // @Produce json
-// @Param X-Role header string true "User role" Enums(admin,physician,patient)
-// @Param user_id query integer false "Filter results by user ID"
+// @Param X-Role header string true "User role (admin can see all, physician/patient see their own)" Enums(admin,physician,patient) default(admin)
+// @Param user_id query integer false "Filter results by user ID (Required for physician/patient roles)"
 // @Param from query string false "Start date (mm/dd/yyyy). If not provided, no lower bound" example:"10/14/2025"
 // @Param to query string false "End date (mm/dd/yyyy). If not provided, current date" example:"10/14/2025"
 // @Param limit query integer false "Number of results" minimum(1) default(10)
@@ -180,7 +205,7 @@ func (h *Handler) GetTopDrugs(w http.ResponseWriter, r *http.Request) {
 		limit = 10 // Default limit
 	}
 
-	role := r.Context().Value("role").(string)
+	role := common.Role(r.Context().Value("role").(string))
 	var query string
 	var args []interface{}
 
@@ -194,7 +219,7 @@ func (h *Handler) GetTopDrugs(w http.ResponseWriter, r *http.Request) {
 	args = append(args, from, to)
 
 	// Add role-specific filters
-	if role == "patient" || role == "physician" {
+	if role == common.RolePatient || role == common.RolePhysician {
 		userIDStr := r.URL.Query().Get("user_id")
 		userID, err := strconv.Atoi(userIDStr)
 		if err != nil || userID <= 0 {
@@ -202,7 +227,7 @@ func (h *Handler) GetTopDrugs(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		if role == "patient" {
+		if role == common.RolePatient {
 			query += " AND p.patient_id = $3"
 			args = append(args, userID)
 		} else {

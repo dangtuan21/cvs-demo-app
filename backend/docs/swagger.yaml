@@ -65,7 +65,8 @@ paths:
       - application/json
       description: Get analytics for top prescribed drugs within a date range
       parameters:
-      - description: User role
+      - default: admin
+        description: User role (admin can see all, physician/patient see their own)
         enum:
         - admin
         - physician
@@ -74,7 +75,7 @@ paths:
         name: X-Role
         required: true
         type: string
-      - description: Filter results by user ID
+      - description: Filter results by user ID (Required for physician/patient roles)
         in: query
         name: user_id
         type: integer
@@ -130,7 +131,8 @@ paths:
       - application/json
       description: Create a new prescription with the provided details
       parameters:
-      - description: User role
+      - default: physician
+        description: User role (admin or physician only)
         enum:
         - admin
         - physician

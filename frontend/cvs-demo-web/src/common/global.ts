@@ -31,7 +31,7 @@ export const getUsersByRole = (role: Role): UserData[] =>
 export const getRoleDisplay = (role: Role): string => {
   switch (role) {
     case Role.ADMIN:
-      return 'Administrator';
+      return 'Admin';
     case Role.PHYSICIAN:
       return 'Physician';
     case Role.PATIENT:

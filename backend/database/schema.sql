@@ -67,7 +67,7 @@ INSERT INTO physician_patients (physician_id, patient_id) VALUES
     (4, 6);  -- Dr. Johnson (physician2) - Jane Smith (patient2)
 
 -- Add some sample prescriptions
-INSERT INTO prescriptions (patient_id, physician_id, drug_id, quantity, sig) VALUES
-    (5, 3, 1, 30, 'Take one tablet daily'),        -- John Doe prescribed by Dr. Smith
-    (6, 3, 2, 21, 'Take three times daily'),       -- Jane Smith prescribed by Dr. Smith
-    (5, 4, 3, 60, 'Take twice daily');             -- John Doe prescribed by Dr. Johnson
+INSERT INTO prescriptions (patient_id, physician_id, drug_id, quantity, sig, created_at) VALUES
+    (5, 3, 1, 30, 'Take one tablet weekly', '2025-09-25'),        -- John Doe prescribed by Dr. Smith
+    (6, 3, 2, 21, 'Take three times quarterly', '2025-09-25'),    -- Jane Smith prescribed by Dr. Smith
+    (5, 4, 3, 60, 'Take twice daily', '2025-09-25');             -- John Doe prescribed by Dr. Johnson

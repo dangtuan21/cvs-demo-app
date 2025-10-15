@@ -48,14 +48,15 @@ const docTemplate = `{
                             "patient"
                         ],
                         "type": "string",
-                        "description": "User role",
+                        "default": "admin",
+                        "description": "User role (admin can see all, physician/patient see their own)",
                         "name": "X-Role",
                         "in": "header",
                         "required": true
                     },
                     {
                         "type": "integer",
-                        "description": "Filter results by user ID",
+                        "description": "Filter results by user ID (Required for physician/patient roles)",
                         "name": "user_id",
                         "in": "query"
                     },
@@ -145,7 +146,8 @@ const docTemplate = `{
                             "physician"
                         ],
                         "type": "string",
-                        "description": "User role",
+                        "default": "physician",
+                        "description": "User role (admin or physician only)",
                         "name": "X-Role",
                         "in": "header",
                         "required": true
