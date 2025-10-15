@@ -131,15 +131,15 @@ export function ReportPage() {
     fetchData();
   }, [filters, user]);
 
-  if (isLoading) return <div>Loading...</div>;
-  if (error) return <div role="alert">{error}</div>;
+  if (isLoading) return <div role="status" aria-live="polite">Loading analytics data...</div>;
+  if (error) return <div role="alert" aria-live="assertive">{error}</div>;
 
   return (
     <PageWrapper>
-      <Container>
+      <Container role="main" aria-label="Prescription Analytics Dashboard">
         <Header>
         <Title>Top Prescribed Drugs</Title>
-        <FiltersContainer>
+        <FiltersContainer role="search" aria-label="Date range filters">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
             <label 
               htmlFor="fromDate" 
@@ -204,33 +204,36 @@ export function ReportPage() {
         </FiltersContainer>
       </Header>
 
-      <ChartContainer>
+      <ChartContainer role="region" aria-label="Prescription analytics chart">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="name" />
             <YAxis />
             <Tooltip />
-            <Bar dataKey="count" fill="#0066cc" name="Prescription Count" />
-            <Bar dataKey="totalQuantity" fill="#00cc66" name="Total Quantity" />
+            <Bar dataKey="count" fill="#0066cc" name="Prescription Count" role="graphics-symbol" aria-label="Number of prescriptions" />
+            <Bar dataKey="totalQuantity" fill="#00cc66" name="Total Quantity" role="graphics-symbol" aria-label="Total quantity prescribed" />
           </BarChart>
         </ResponsiveContainer>
       </ChartContainer>
 
-      <Table>
+      <Table role="region" aria-label="Prescription data table">
+        <caption style={{ position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: '0' }}>
+          Detailed prescription data showing drug names, prescription counts, and total quantities
+        </caption>
         <thead>
           <tr>
-            <Th>Drug Name</Th>
-            <Th>Prescription Count</Th>
-            <Th>Total Quantity</Th>
+            <Th scope="col">Drug Name</Th>
+            <Th scope="col">Prescription Count</Th>
+            <Th scope="col">Total Quantity</Th>
           </tr>
         </thead>
         <tbody>
           {data.map((drug) => (
             <tr key={drug.id}>
               <Td>{drug.name}</Td>
-              <Td>{drug.count}</Td>
-              <Td>{drug.totalQuantity}</Td>
+              <Td aria-label="Prescription Count">{drug.count}</Td>
+              <Td aria-label="Total Quantity">{drug.totalQuantity}</Td>
             </tr>
           ))}
         </tbody>
