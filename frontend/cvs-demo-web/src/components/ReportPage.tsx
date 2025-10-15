@@ -14,6 +14,7 @@ import {
   Th,
   Td,
   ChartContainer,
+  Label,
 } from '../styles/GlobalStyles';
 
 export function ReportPage() {
@@ -33,18 +34,58 @@ export function ReportPage() {
       setError(null);
       
       try {
-        // Format dates for the API query
-        const fromDate = filters.fromDate ? new Date(filters.fromDate).toLocaleDateString('en-US') : '';
-        const toDate = filters.toDate ? new Date(filters.toDate).toLocaleDateString('en-US') : '';
+        // Format dates for the API query (mm/dd/yyyy format)
+        const formatDate = (dateStr: string) => {
+          if (!dateStr) return '';
+          try {
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) {
+              console.error('Invalid date:', dateStr);
+              return '';
+            }
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            const year = date.getFullYear();
+            return `${month}/${day}/${year}`;
+          } catch (err) {
+            console.error('Error formatting date:', err);
+            return '';
+          }
+        };
+
+        const fromDate = filters.fromDate ? formatDate(filters.fromDate) : '';
+        const toDate = filters.toDate ? formatDate(filters.toDate) : '';
         
-        // Build the query URL
+        console.log('Input dates:', { fromDate: filters.fromDate, toDate: filters.toDate });
+        console.log('Formatted dates:', { fromDate, toDate });
+        
+        // Only validate dates if both are provided
+        if (fromDate && toDate) {
+          const fromDateObj = new Date(fromDate);
+          const toDateObj = new Date(toDate);
+          if (isNaN(fromDateObj.getTime()) || isNaN(toDateObj.getTime())) {
+            console.log('Invalid date format, skipping validation');
+          } else if (fromDateObj > toDateObj) {
+            setError('From date cannot be later than To date');
+            return; // Don't make the API call if dates are invalid
+          }
+        }
+
+        // Build the query URL with role-specific parameters
         const queryParams = new URLSearchParams({
           ...(fromDate && { from: fromDate }),
           ...(toDate && { to: toDate }),
-          limit: filters.limit.toString()
+          limit: filters.limit.toString(),
+          // Add user_id for patient and physician roles
+          ...(user?.role !== 'admin' && user?.id && { user_id: user.id.toString() })
         }).toString();
         
-        console.log('Current user:', user);
+        console.log('Current user:', {
+          id: user?.id,
+          role: user?.role,
+          name: user?.name
+        });
+        console.log('API query params:', queryParams);
         const role = user?.role || 'patient';
         console.log('Using role:', role);
         
@@ -56,12 +97,24 @@ export function ReportPage() {
         });
 
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          const errorText = await response.text();
+          throw new Error(`HTTP error! status: ${response.status}, details: ${errorText}`);
         }
         
         const responseData = await response.json();
+        
+        // Handle null or empty response
+        if (!responseData) {
+          console.log('No data returned from the API');
+          setData([]);
+          return;
+        }
+
+        // Ensure responseData is an array
+        const dataArray = Array.isArray(responseData) ? responseData : [];
+        
         // Map backend response format to frontend format
-        const mappedData = responseData.map((drug: any) => ({
+        const mappedData = dataArray.map((drug: any) => ({
           id: drug.drug_id,
           name: drug.drug_name,
           count: drug.prescriptions_count,
@@ -87,18 +140,58 @@ export function ReportPage() {
         <Header>
         <Title>Top Prescribed Drugs</Title>
         <FiltersContainer>
-          <Input
-            type="date"
-            value={filters.fromDate}
-            onChange={(e) => setFilters(prev => ({ ...prev, fromDate: e.target.value }))}
-            aria-label="From date"
-          />
-          <Input
-            type="date"
-            value={filters.toDate}
-            onChange={(e) => setFilters(prev => ({ ...prev, toDate: e.target.value }))}
-            aria-label="To date"
-          />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <label 
+              htmlFor="fromDate" 
+              style={{ 
+                fontSize: '0.875rem',
+                color: '#666',
+                fontWeight: '500'
+              }}
+            >
+              From Date (mm/dd/yyyy)
+            </label>
+            <Input
+              id="fromDate"
+              type="date"
+              value={filters.fromDate}
+              max={filters.toDate || undefined}
+              onChange={(e) => {
+                const newDate = e.target.value;
+                console.log('New from date:', newDate);
+                setError(null); // Clear any existing errors
+                setFilters(prev => ({ ...prev, fromDate: newDate }));
+              }}
+              aria-label="From date (mm/dd/yyyy)"
+              style={{ marginTop: '0' }}
+            />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <label 
+              htmlFor="toDate"
+              style={{ 
+                fontSize: '0.875rem',
+                color: '#666',
+                fontWeight: '500'
+              }}
+            >
+              To Date (mm/dd/yyyy)
+            </label>
+            <Input
+              id="toDate"
+              type="date"
+              value={filters.toDate}
+              min={filters.fromDate || undefined}
+              onChange={(e) => {
+                const newDate = e.target.value;
+                console.log('New to date:', newDate);
+                setError(null); // Clear any existing errors
+                setFilters(prev => ({ ...prev, toDate: newDate }));
+              }}
+              aria-label="To date (mm/dd/yyyy)"
+              style={{ marginTop: '0' }}
+            />
+          </div>
           <Select
             value={filters.limit}
             onChange={(e) => setFilters(prev => ({ ...prev, limit: Number(e.target.value) }))}
