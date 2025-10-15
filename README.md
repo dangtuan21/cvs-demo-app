@@ -183,10 +183,8 @@ The application comes with predefined test users:
 
 ## Key Endpoints
 - The call from FrontEnd to Backend is **real**, not **mock**
-- Analytics endpoint (`/analytics/top-drugs`):
-  - Admin role: No user_id required, sees all data
-  - Physician/Patient roles: Requires user_id parameter
-- Migration in compose. This requirement is not clear enough so I defer it ;-)
+- There are 3 initial prescriptions created in Sep 25. So, user can try to filter.
+- Migration in compose. This requirement is not clear enough so I defered it ;-)
 
 
 ## Development
