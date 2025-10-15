@@ -196,8 +196,8 @@ func (h *Handler) GetTopDrugs(w http.ResponseWriter, r *http.Request) {
 	if role == "patient" || role == "physician" {
 		userIDStr := r.URL.Query().Get("user_id")
 		userID, err := strconv.Atoi(userIDStr)
-		if err != nil {
-			http.Error(w, "Invalid user_id", http.StatusBadRequest)
+		if err != nil || userID <= 0 {
+			http.Error(w, "user_id is required for patient and physician roles", http.StatusBadRequest)
 			return
 		}
 
@@ -219,7 +219,7 @@ func (h *Handler) GetTopDrugs(w http.ResponseWriter, r *http.Request) {
 
 	rows, err := h.db.Query(query, args...)
 	if err != nil {
-		http.Error(w, "Database error", http.StatusInternalServerError)
+		http.Error(w, "Database error: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 	defer rows.Close()

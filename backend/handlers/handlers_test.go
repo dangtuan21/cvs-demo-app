@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"testing"
 
 	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/handlers"
@@ -143,7 +144,13 @@ func TestGetTopDrugs(t *testing.T) {
 			q.Add("from", tt.from)
 			q.Add("to", tt.to)
 			q.Add("limit", tt.limit)
+			// Add user_id for patient and physician roles
+			if tt.role == "patient" || tt.role == "physician" {
+				q.Add("user_id", strconv.Itoa(tt.userID))
+				log.Printf("Adding user_id=%d for role %s\n", tt.userID, tt.role)
+			}
 			req.URL.RawQuery = q.Encode()
+			log.Printf("Final URL: %s\n", req.URL.String())
 
 			req.Header.Set("X-Role", tt.role)
 			rr := httptest.NewRecorder()
@@ -151,9 +158,8 @@ func TestGetTopDrugs(t *testing.T) {
 			// Create handler with test DB
 			h := handlers.NewHandler(testDB)
 			ctx := context.WithValue(req.Context(), "role", tt.role)
-			if tt.userID > 0 {
-				ctx = context.WithValue(ctx, "user_id", tt.userID)
-			}
+			// Add user_id for patient and physician roles
+
 			h.GetTopDrugs(rr, req.WithContext(ctx))
 
 			if status := rr.Code; status != tt.expectedCode {
