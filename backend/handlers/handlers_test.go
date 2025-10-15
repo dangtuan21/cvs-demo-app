@@ -18,11 +18,25 @@ import (
 
 var testDB *sql.DB
 
+func cleanTestData(t *testing.T) {
+	_, err := testDB.Exec(`
+		TRUNCATE TABLE prescriptions CASCADE;
+		TRUNCATE TABLE physician_patients CASCADE;
+		TRUNCATE TABLE physicians CASCADE;
+		TRUNCATE TABLE patients CASCADE;
+		TRUNCATE TABLE drugs CASCADE;
+	`)
+	if err != nil {
+		t.Fatalf("Failed to clean test data: %v", err)
+	}
+}
+
 func TestMain(m *testing.M) {
 	// Setup test database connection
 	dbURL := os.Getenv("TEST_DATABASE_URL")
 	if dbURL == "" {
-		dbURL = "postgres://postgres:postgres@localhost:5432/cvs_demo?sslmode=disable"
+		// Use a separate test database
+		dbURL = "postgres://postgres:postgres@localhost:5434/cvs_demo_test?sslmode=disable"
 	}
 
 	var err error
@@ -39,19 +53,10 @@ func TestMain(m *testing.M) {
 }
 
 func TestGetTopDrugs(t *testing.T) {
-	// Clean up old test data first
-	_, err := testDB.Exec(`
-		DELETE FROM prescriptions;
-		DELETE FROM physician_patients;
-		DELETE FROM patients;
-		DELETE FROM physicians;
-		DELETE FROM drugs;
-	`)
-	if err != nil {
-		t.Fatalf("Failed to clean up test data: %v", err)
-	}
+	cleanTestData(t)
 
-	// Insert test data
+	var err error
+	// Insert test data directly
 	_, err = testDB.Exec(`
 		INSERT INTO drugs (id, name, description) VALUES 
 		(1, 'Test Drug 1', 'Test Description 1'),
@@ -68,10 +73,10 @@ func TestGetTopDrugs(t *testing.T) {
 		(1, 1),
 		(1, 2);
 		
-		INSERT INTO prescriptions (drug_id, physician_id, patient_id, quantity, sig) VALUES 
-		(1, 1, 1, 30, 'Test sig 1'),
-		(1, 1, 2, 30, 'Test sig 2'),
-		(2, 1, 1, 30, 'Test sig 3');
+		INSERT INTO prescriptions (drug_id, physician_id, patient_id, quantity, sig, created_at) VALUES 
+		(1, 1, 1, 30, 'Test sig 1', '2024-12-01 00:00:00'),
+		(1, 1, 2, 30, 'Test sig 2', '2024-12-01 00:00:00'),
+		(2, 1, 1, 30, 'Test sig 3', '2024-12-01 00:00:00');
 	`)
 	if err != nil {
 		t.Fatalf("Failed to insert test data: %v", err)
@@ -148,14 +153,11 @@ func TestGetTopDrugs(t *testing.T) {
 }
 
 func TestCreatePrescription(t *testing.T) {
-	// Clean up and insert test data
-	_, err := testDB.Exec(`
-		DELETE FROM prescriptions;
-		DELETE FROM physician_patients;
-		DELETE FROM patients;
-		DELETE FROM physicians;
-		DELETE FROM drugs;
+	cleanTestData(t)
 
+	var err error
+	// Insert test data directly
+	_, err = testDB.Exec(`
 		INSERT INTO drugs (id, name, description) VALUES 
 		(1, 'Test Drug 1', 'Test Description 1');
 

@@ -70,16 +70,27 @@ The server will start at `http://localhost:8080` with Swagger UI at `/swagger/in
 
 2. Application environment variables:
    - `PORT`: Server port (default: 8080)
-   - `DATABASE_URL`: PostgreSQL connection string 
+   - `DATABASE_URL`: PostgreSQL connection string for development
      - Default with Docker: `postgres://postgres:postgres@localhost:5432/cvs_demo?sslmode=disable`
      - Default without Docker: `postgres://postgres:postgres@localhost:5432/cvs_demo?sslmode=disable`
+   - `TEST_DATABASE_URL`: PostgreSQL connection string for tests
+     - Default with Docker: `postgres://postgres:postgres@localhost:5434/cvs_demo_test?sslmode=disable`
 
 ### Database Configuration
 
-Docker setup (default):
+Docker setup includes two databases:
+
+Development Database:
 - Host: localhost
 - Port: 5432
 - Database: cvs_demo
+- Username: postgres
+- Password: postgres
+
+Test Database:
+- Host: localhost
+- Port: 5434
+- Database: cvs_demo_test
 - Username: postgres
 - Password: postgres
 
@@ -140,8 +151,11 @@ Parameters:
 
 ### Running Tests
 ```bash
+# Run tests
 go test ./...
 ```
+
+Note: Tests use a separate database (cvs_demo_test) on port 5434 to ensure they don't affect the development database. The test suite automatically cleans up the test data before each test to ensure consistent test execution.
 
 ### Regenerate Swagger Documentation
 ```bash

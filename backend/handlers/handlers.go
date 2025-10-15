@@ -10,11 +10,18 @@ import (
 	"github.com/SelfMadeEngineerCode/cvs-demo-app/backend/models"
 )
 
-type Handler struct {
-	db *sql.DB
+// DB interface to allow both *sql.DB and *sql.Tx
+type DB interface {
+	Exec(query string, args ...interface{}) (sql.Result, error)
+	Query(query string, args ...interface{}) (*sql.Rows, error)
+	QueryRow(query string, args ...interface{}) *sql.Row
 }
 
-func NewHandler(db *sql.DB) *Handler {
+type Handler struct {
+	db DB
+}
+
+func NewHandler(db DB) *Handler {
 	return &Handler{db: db}
 }
 
