@@ -25,7 +25,7 @@ const MOCK_DATA: TopDrug[] = [
   { id: 5, name: 'Omeprazole', count: 60, totalQuantity: 1800 },
 ];
 
-export function TopDrugsReport() {
+export function ReportPage() {
   const { user } = useAuth();
   const [filters, setFilters] = useState<TopDrugsFilters>({
     fromDate: '',

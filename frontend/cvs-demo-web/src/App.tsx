@@ -1,6 +1,6 @@
 import { useAuth, AuthProvider } from './contexts/AuthContext';
 import { LoginPage } from './components/LoginPage';
-import { TopDrugsReport } from './components/TopDrugsReport';
+import { ReportPage } from './components/ReportPage';
 import {
   AppContainer,
   NavBar,
@@ -26,7 +26,7 @@ function AppContent() {
         </NavContent>
       </NavBar>
       <MainContent>
-        <TopDrugsReport />
+                  <ReportPage />
       </MainContent>
     </AppContainer>
   );
