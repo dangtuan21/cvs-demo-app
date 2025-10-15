@@ -1,6 +1,7 @@
 import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { User } from '../types/types';
+import { findUserByUsername } from '../common/global';
 
 interface AuthContextType {
     user: User | null;
@@ -10,13 +11,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Mock users for demo
-const MOCK_USERS: Record<string, User> = {
-    'admin': { id: 1, role: 'admin', name: 'Admin User' },
-    'doctor': { id: 2, role: 'physician', name: 'Dr. Smith' },
-    'patient': { id: 3, role: 'patient', name: 'John Doe' },
-};
-
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
 
@@ -24,13 +18,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Simulate API call delay
         await new Promise(resolve => setTimeout(resolve, 500));
 
-        const mockUser = MOCK_USERS[username.toLowerCase()];
-        if (!mockUser) {
+        const user = findUserByUsername(username);
+        if (!user) {
             throw new Error('Invalid credentials');
         }
 
-        setUser(mockUser);
-        localStorage.setItem('user', JSON.stringify(mockUser));
+        setUser(user);
+        localStorage.setItem('user', JSON.stringify(user));
     };
 
     const logout = () => {

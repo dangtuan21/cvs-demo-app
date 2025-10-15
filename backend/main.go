@@ -52,6 +52,7 @@ func main() {
 	// Global middleware
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
+	r.Use(custommiddleware.CORSMiddleware) // Add CORS middleware
 
 	// Swagger UI route - no auth required
 	r.Get("/swagger/*", httpSwagger.Handler(

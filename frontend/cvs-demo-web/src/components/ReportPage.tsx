@@ -16,15 +16,6 @@ import {
   ChartContainer,
 } from '../styles/GlobalStyles';
 
-// Mock data for demonstration
-const MOCK_DATA: TopDrug[] = [
-  { id: 1, name: 'Aspirin', count: 150, totalQuantity: 4500 },
-  { id: 2, name: 'Ibuprofen', count: 120, totalQuantity: 3600 },
-  { id: 3, name: 'Paracetamol', count: 100, totalQuantity: 3000 },
-  { id: 4, name: 'Amoxicillin', count: 80, totalQuantity: 2400 },
-  { id: 5, name: 'Omeprazole', count: 60, totalQuantity: 1800 },
-];
-
 export function ReportPage() {
   const { user } = useAuth();
   const [filters, setFilters] = useState<TopDrugsFilters>({
@@ -42,30 +33,43 @@ export function ReportPage() {
       setError(null);
       
       try {
-        // In a real app, this would be an API call
-        await new Promise(resolve => setTimeout(resolve, 500));
+        // Format dates for the API query
+        const fromDate = filters.fromDate ? new Date(filters.fromDate).toLocaleDateString('en-US') : '';
+        const toDate = filters.toDate ? new Date(filters.toDate).toLocaleDateString('en-US') : '';
         
-        // Simulate filtering based on user role
-        let filteredData = [...MOCK_DATA];
-        if (user?.role === 'physician') {
-          // In real app, would filter by physician's patients
-          filteredData = filteredData.map(drug => ({
-            ...drug,
-            count: Math.floor(drug.count * 0.4),
-            totalQuantity: Math.floor(drug.totalQuantity * 0.4),
-          }));
-        } else if (user?.role === 'patient') {
-          // In real app, would filter to show only patient's prescriptions
-          filteredData = filteredData.map(drug => ({
-            ...drug,
-            count: Math.floor(drug.count * 0.1),
-            totalQuantity: Math.floor(drug.totalQuantity * 0.1),
-          }));
+        // Build the query URL
+        const queryParams = new URLSearchParams({
+          ...(fromDate && { from: fromDate }),
+          ...(toDate && { to: toDate }),
+          limit: filters.limit.toString()
+        }).toString();
+        
+        console.log('Current user:', user);
+        const role = user?.role || 'patient';
+        console.log('Using role:', role);
+        
+        const response = await fetch(`http://localhost:8080/analytics/top-drugs?${queryParams}`, {
+          headers: {
+            'accept': 'application/json',
+            'X-Role': role
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
         
-        setData(filteredData.slice(0, filters.limit));
+        const responseData = await response.json();
+        // Map backend response format to frontend format
+        const mappedData = responseData.map((drug: any) => ({
+          id: drug.drug_id,
+          name: drug.drug_name,
+          count: drug.prescriptions_count,
+          totalQuantity: drug.total_quantity
+        }));
+        setData(mappedData);
       } catch (err) {
-        setError('Failed to fetch data');
+        setError('Failed to fetch data: ' + (err instanceof Error ? err.message : 'Unknown error'));
       } finally {
         setIsLoading(false);
       }

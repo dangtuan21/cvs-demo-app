@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { Role, getUsernamesByRole, getRoleDisplay } from '../common/global';
 import {
   LoginContainer,
   LoginForm,
@@ -37,6 +38,17 @@ export function LoginPage() {
     <LoginContainer>
       <LoginForm onSubmit={handleSubmit} aria-label="Login form">
         <Title>Login</Title>
+        <div style={{ marginBottom: '1rem', fontSize: '0.9rem', color: '#666' }}>
+          Available users:
+          <ul style={{ marginTop: '0.5rem', paddingLeft: '1.5rem' }}>
+            {Object.entries(getUsernamesByRole()).map(([role, usernames]) => (
+              <li key={role}>
+                {getRoleDisplay(role as Role)} users: {usernames.join(', ')}
+              </li>
+            ))}
+          </ul>
+          <p style={{ marginTop: '0.5rem', fontStyle: 'italic' }}>Password can be anything</p>
+        </div>
         <InputGroup>
           <Label htmlFor="username">Username</Label>
           <Input
